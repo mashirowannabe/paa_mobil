@@ -4,6 +4,7 @@ import 'package:contoh_modul6/widgets/custom_text_field.dart';
 import 'package:contoh_modul6/widgets/loading_indicator.dart';
 import 'package:contoh_modul6/screens/auth/register_screen.dart';
 import 'package:contoh_modul6/screens/car/car_list_screen.dart';
+import 'package:contoh_modul6/screens/admin/admin_dashboard_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -31,10 +32,21 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const CarListScreen()),
-        );
+        // Ambil data role user yang baru saja login
+        final String? role = await AuthService.getRole(); // Pastikan fungsi getRole() ini ada di AuthService-mu
+        
+        // Percabangan rute otomatis sesuai Role akun
+        if (role == 'admin') {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const AdminDashboardScreen()),
+          );
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const CarListScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -49,7 +61,6 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _isLoading = false);
     }
   }
-
   @override
   void dispose() {
     _emailController.dispose();

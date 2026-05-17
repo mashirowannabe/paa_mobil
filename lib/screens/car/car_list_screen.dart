@@ -155,6 +155,16 @@ class _CarListScreenState extends State<CarListScreen> {
         backgroundColor: const Color(0xFF1A1A2E),
         foregroundColor: Colors.white,
         actions: [
+          // TOMBOL RIWAYAT BOOKING KHUSUS USER
+          if (_role == 'user')
+            IconButton(
+              icon: const Icon(Icons.history),
+              onPressed: () {
+                Navigator.pushNamed(context, '/booking-history');
+              },
+              tooltip: 'Riwayat Pesanan',
+            ),
+          // TOMBOL LOGOUT
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _logout,
@@ -226,20 +236,33 @@ class _CarListScreenState extends State<CarListScreen> {
                               itemCount: _cars.length,
                               itemBuilder: (context, index) {
                                 final car = _cars[index];
-                                return CarCard(
-                                  car: car,
-                                  onEdit: _role == 'admin' ? () async {
-                                    final result = await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => CarFormScreen(car: car),
-                                      ),
-                                    );
-                                    if (result == true) {
-                                      _fetchCars(_searchController.text);
-                                    }
-                                  } : null,
-                                  onDelete: _role == 'admin' ? () => _deleteCar(car) : null,
+                                
+                                // MEMBUNGKUS KARTU MOBIL AGAR BISA DIKLIK OLEH USER
+                                return InkWell(
+                                  onTap: _role == 'user'
+                                      ? () {
+                                          Navigator.pushNamed(
+                                            context,
+                                            '/booking-form',
+                                            arguments: car,
+                                          );
+                                        }
+                                      : null, // Admin tidak bisa klik untuk booking
+                                  child: CarCard(
+                                    car: car,
+                                    onEdit: _role == 'admin' ? () async {
+                                      final result = await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => CarFormScreen(car: car),
+                                        ),
+                                      );
+                                      if (result == true) {
+                                        _fetchCars(_searchController.text);
+                                      }
+                                    } : null,
+                                    onDelete: _role == 'admin' ? () => _deleteCar(car) : null,
+                                  ),
                                 );
                               },
                             ),

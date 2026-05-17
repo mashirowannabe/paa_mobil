@@ -6,6 +6,7 @@ class CarCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final VoidCallback? onBook; // Tambahan untuk tombol Sewa
 
   const CarCard({
     super.key,
@@ -13,6 +14,7 @@ class CarCard extends StatelessWidget {
     this.onTap,
     this.onEdit,
     this.onDelete,
+    this.onBook, // Menerima aksi klik sewa dari car_list_screen
   });
 
   @override
@@ -26,103 +28,127 @@ class CarCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Row(
+          child: Column(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      car.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${car.brand} • ${car.type.toUpperCase()}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Rp  ${_formatPrice(car.pricePerDay)}/hari',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A1A2E),
-                      ),
-                    ),
-                    Text(
-                      'Jarak Tempuh: ${car.mileage}'
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildChip(
-                          car.transmission,
-                          Icons.settings,
+                        Text(
+                          car.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(width: 6),
-                        _buildChip('${car.seats}', Icons.airline_seat_recline_normal),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
+                        const SizedBox(height: 4),
+                        Text(
+                          '${car.brand} • ${car.type.toUpperCase()}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey.shade600,
                           ),
-                          decoration: BoxDecoration(
-                            color: car.isAvailable
-                                ? Colors.green.shade50
-                                : Colors.red.shade50,
-                            borderRadius: BorderRadius.circular(8),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Rp  ${_formatPrice(car.pricePerDay)}/hari',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1A1A2E),
                           ),
-                          child: Text(
-                            car.isAvailable ? 'Tersedia' : 'Tidak Tersedia',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: car.isAvailable
-                                  ? Colors.green.shade700
-                                  : Colors.red.shade700,
-                              fontWeight: FontWeight.w500,
+                        ),
+                        Text('Jarak Tempuh: ${car.mileage}'),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            _buildChip(
+                              car.transmission,
+                              Icons.settings,
                             ),
-                          ),
+                            const SizedBox(width: 6),
+                            _buildChip('${car.seats}', Icons.airline_seat_recline_normal),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: car.isAvailable
+                                    ? Colors.green.shade50
+                                    : Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                car.isAvailable ? 'Tersedia' : 'Tidak Tersedia',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: car.isAvailable
+                                      ? Colors.green.shade700
+                                      : Colors.red.shade700,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-              // Action buttons
-              Column(
-                children: [
-                  if (onEdit != null)
-                    IconButton(
-                      icon: const Icon(Icons.edit, color: Color(0xFF1A1A2E)),
-                      onPressed: onEdit,
-                      iconSize: 20,
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
-                    ),
-                  if (onDelete != null)
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: onDelete,
-                      iconSize: 20,
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
-                    ),
+                  ),
+                  // Action buttons untuk Admin (Edit / Delete)
+                  Column(
+                    children: [
+                      if (onEdit != null)
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Color(0xFF1A1A2E)),
+                          onPressed: onEdit,
+                          iconSize: 20,
+                          constraints: const BoxConstraints(
+                            minWidth: 36,
+                            minHeight: 36,
+                          ),
+                        ),
+                      if (onDelete != null)
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+                          onPressed: onDelete,
+                          iconSize: 20,
+                          constraints: const BoxConstraints(
+                            minWidth: 36,
+                            minHeight: 36,
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
+              
+              // TOMBOL SEWA SEKARANG (Hanya muncul jika onBook diisi / user login)
+              if (onBook != null && car.isAvailable) ...[
+                const Divider(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 40,
+                  child: ElevatedButton.icon(
+                    onPressed: onBook,
+                    icon: const Icon(Icons.calendar_today, size: 16),
+                    label: const Text('Sewa Sekarang'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1A1A2E), // Mengikuti tema gelap aplikasimu
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
